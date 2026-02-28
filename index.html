@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Arduino Project - Pendeteksi Banjir</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f8;
+            margin: 0;
+            padding: 0;
+        }
+        header {
+            background-color: #1e88e5;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+        section {
+            padding: 20px;
+            margin: 20px;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #1e88e5;
+        }
+        ul {
+            line-height: 1.8;
+        }
+        footer {
+            text-align: center;
+            padding: 10px;
+            background-color: #1e88e5;
+            color: white;
+        }
+        code {
+            background-color: #eee;
+            padding: 10px;
+            display: block;
+            overflow-x: auto;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Arduino Project</h1>
+    <p>Alat Pendeteksi Banjir Sederhana Menggunakan Arduino Uno</p>
+</header>
+
+<section>
+    <h2>Deskripsi Project</h2>
+    <p>
+        Alat pendeteksi banjir ini sangat simpel. 
+        karena menggunakan komponen dasar Arduino.
+        Sistem bekerja dengan memanfaatkan water level sensor sebagai input,
+        kemudian diproses oleh Arduino untuk menyalakan LED dan buzzer sebagai alarm.
+    </p>
+</section>
+
+<section>
+    <h2>Komponen yang Digunakan</h2>
+    <ul>
+        <li>Arduino Uno R3</li>
+        <li>USB Cable</li>
+        <li>Water Level Sensor</li>
+        <li>3 LED</li>
+        <li>3 Resistor</li>
+        <li>Kabel Jumper</li>
+        <li>Breadboard</li>
+        <li>Buzzer</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Cara Kerja</h2>
+    <p>
+        Sensor water level membaca ketinggian air dan mengirimkan nilai analog ke Arduino.
+        Jika air mulai terdeteksi:
+    </p>
+    <ul>
+        <li>LED 1 menyala (Level rendah)</li>
+        <li>LED 2 menyala (Level sedang)</li>
+        <li>LED 3 + Buzzer menyala (Level tinggi / bahaya)</li>
+    </ul>
+</section>
+
+<section>
+    <h2>Contoh Program Arduino</h2>
+<code>
+<pre>
+int lowerThreshold = 350;
+int upperThreshold = 600;
+
+// Pin sensor
+#define sensorPower 7
+#define sensorPin A0
+
+// Variabel pembacaan sensor
+int val = 0;
+
+// Nada buzzer
+int tones[] = {0, 277, 293, 311, 329, 349, 369, 392, 415, 440, 466, 493, 523, 554};
+
+// Pin LED dan buzzer
+int redLED = 2;
+int yellowLED = 3;
+int greenLED = 4;
+int Buzzer = 5;
+
+void setup() {
+  pinMode(sensorPower, OUTPUT);
+  digitalWrite(sensorPower, LOW);
+
+  pinMode(redLED, OUTPUT);
+  pinMode(yellowLED, OUTPUT);
+  pinMode(greenLED, OUTPUT);
+  pinMode(Buzzer, OUTPUT);
+
+  Serial.begin(9600);
+}
+
+void loop() {
+  val = readSensor();
+  Serial.println(val);
+
+  if (val <= lowerThreshold) {
+    digitalWrite(redLED, HIGH);
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(greenLED, LOW);
+    noTone(Buzzer);
+  }
+  else if (val > lowerThreshold && val < upperThreshold) {
+    digitalWrite(redLED, LOW);
+    digitalWrite(yellowLED, HIGH);
+    digitalWrite(greenLED, LOW);
+    tone(Buzzer, tones[7]);
+  }
+  else {
+    digitalWrite(redLED, LOW);
+    digitalWrite(yellowLED, LOW);
+    digitalWrite(greenLED, HIGH);
+    tone(Buzzer, tones[10]);
+  }
+
+  delay(500);
+}
+
+// Fungsi membaca sensor air
+int readSensor() {
+  digitalWrite(sensorPower, HIGH);
+  delay(10);
+  val = analogRead(sensorPin);
+  digitalWrite(sensorPower, LOW);
+  return val;
+}
+</pre>
+</code>    
+
+
+
+<div class="card">
+  <h2>Pembahasan Bagian Program</h2>
+
+  <h3>1. Penentuan Batas Level Air</h3>
+  <p>
+    <b>int lowerThreshold = 350;</b><br>
+    <b>int upperThreshold = 600;</b><br><br>
+    Dua variabel ini menentukan batas nilai sensor.
+    - Di bawah 350 → Level rendah<br>
+    - 350–600 → Level sedang<br>
+    - Di atas 600 → Level tinggi / bahaya
+  </p>
+
+  <h3>2. Deklarasi Pin Sensor</h3>
+  <p>
+    <b>#define sensorPower 7</b><br>
+    <b>#define sensorPin A0</b><br><br>
+    Pin 7 digunakan untuk memberi daya ke sensor.<br>
+    Pin A0 digunakan untuk membaca nilai analog dari sensor.
+  </p>
+
+  <h3>3. Variabel Pembacaan</h3>
+  <p>
+    <b>int val = 0;</b><br>
+    Variabel ini menyimpan nilai hasil pembacaan sensor air.
+  </p>
+
+  <h3>4. Array Nada Buzzer</h3>
+  <p>
+    <b>int tones[] = {...};</b><br>
+    Berisi daftar frekuensi nada (Hz).<br>
+    tones[7] dan tones[10] dipakai untuk bunyi peringatan berbeda.
+  </p>
+
+  <h3>5. Deklarasi Pin Output</h3>
+  <p>
+    <b>redLED = 2</b><br>
+    <b>yellowLED = 3</b><br>
+    <b>greenLED = 4</b><br>
+    <b>Buzzer = 5</b><br><br>
+    Menentukan pin untuk LED dan buzzer.
+  </p>
+
+  <h3>6. Fungsi setup()</h3>
+  <p>
+    Digunakan untuk mengatur mode pin sebagai OUTPUT dan
+    memulai komunikasi Serial Monitor dengan kecepatan 9600 baud.
+  </p>
+
+  <h3>7. Fungsi loop()</h3>
+  <p>
+    Program utama yang berjalan terus-menerus:
+    <br><br>
+    - Membaca nilai sensor<br>
+    - Menampilkan nilai di Serial Monitor<br>
+    - Menentukan kondisi LED dan buzzer berdasarkan level air<br>
+    - Delay 500 ms agar pembacaan stabil
+  </p>
+
+  <h3>8. Fungsi readSensor()</h3>
+  <p>
+    Fungsi ini:
+    <br>
+    - Menghidupkan sensor<br>
+    - Membaca nilai analog<br>
+    - Mematikan sensor kembali<br>
+    - Mengembalikan nilai pembacaan
+  </p>
+</div>
+</section>
+
+<footer>
+    © XII/10 Kelompok 3
+</footer>
+
+</body>
+</html>
